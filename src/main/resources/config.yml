@@ -1,0 +1,34 @@
+# UHC Heads gameplay and item settings.
+# Text values use MiniMessage: https://docs.advntr.dev/minimessage/format.html
+
+permissions:
+  give: uhcheads.give.head
+  reload: uhcheads.reload
+
+commands:
+  description: "Comandos de UHC Heads"
+
+item:
+  material: HONEY_BOTTLE
+  item-model: minecraft:item/player_head
+  name: "<gradient:#f6c945:#ff8c42><bold>UHC Head</bold></gradient>"
+  lore:
+    - "<yellow>Regeneracion III <gray>durante 5 segundos"
+    - "<gold>Absorcion I <gray>durante 2 minutos"
+  consume-sound: minecraft:entity.generic.eat
+  cooldown-seconds: 10
+  cooldown-group: uhcheads:head
+  profile:
+    # Replace texture-value with the base64 texture value from your custom skin.
+    name: MHF_Question
+    uuid: "49daf6b4-fcdf-40dc-8118-68b28f826583"
+    texture-value: ""
+    texture-signature: ""
+
+effects:
+  regeneration:
+    duration-seconds: 5
+    level: 3
+  absorption:
+    duration-seconds: 120
+    level: 1

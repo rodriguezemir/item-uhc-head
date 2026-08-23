@@ -1,6 +1,13 @@
-main: dev.zvolcan.uhcheads.Main
-name: UHCHeads
+main: ${PACKAGE}.${NAME}
+name: ${NAME}
 version: "${VERSION}"
-api-version: "26.1.2"
+api-version: "26.2"
 author: volcqnn
-description: "Marlowww's UHC kit head. Cooldown system included."
+description: "Botella de miel con modelo de cabeza, efectos y cooldown."
+permissions:
+  uhcheads.give.head:
+    description: "Permite entregar UHC Heads a jugadores."
+    default: op
+  uhcheads.reload:
+    description: "Permite recargar la configuracion de UHCHeads."
+    default: op

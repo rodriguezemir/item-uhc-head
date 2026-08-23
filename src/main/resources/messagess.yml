@@ -1,0 +1,10 @@
+# All player-facing messages use MiniMessage and support gradients.
+
+no-permission: "<gradient:#ff5f6d:#ffc371><bold>UHCHeads</bold></gradient> <dark_gray>| <red>No tienes permiso para usar este comando."
+
+give:
+  sender: "<gradient:#f6c945:#ff8c42><bold>UHCHeads</bold></gradient> <dark_gray>| <green>Has entregado una UHC Head a <yellow><target></yellow>."
+  target: "<gradient:#f6c945:#ff8c42><bold>UHCHeads</bold></gradient> <dark_gray>| <green>Has recibido una UHC Head de <yellow><sender></yellow>."
+
+reload:
+  success: "<gradient:#56ab2f:#a8e063><bold>UHCHeads</bold></gradient> <dark_gray>| <green>Configuracion y mensajes recargados correctamente."
