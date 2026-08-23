@@ -14,6 +14,10 @@ plugins {
 
 group = "dev.zvolcan.uhcheads"
 
+checkstyle {
+    toolVersion = "10.24.0"
+}
+
 fun getTime(): String {
     val sdf = SimpleDateFormat("yyMMdd-HHmm")
     sdf.timeZone = TimeZone.getTimeZone("UTC")
@@ -62,10 +66,11 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.2.build.112-stable")
+    compileOnly("net.kyori:adventure-text-minimessage:4.26.1")
 }
 
 tasks.runServer {
-    minecraftVersion("26.1.2")
+    minecraftVersion("26.2")
 }
 
 tasks.processResources {

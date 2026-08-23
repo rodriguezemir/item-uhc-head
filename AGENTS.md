@@ -1,36 +1,66 @@
-This repository is a **PaperMC/Spigot Minecraft plugin template**. Users fork or copy it, then replace the example scaffolding with their own plugin.
+# UHCHeads
 
-## Architecture
+Plugin de Paper para entregar una botella de miel que se renderiza como una
+cabeza de jugador con skin configurable.
 
-**Entry point**: `ExamplePlugin extends JavaPlugin`. Bukkit/Paper calls `onEnable()` and `onDisable()` during the plugin lifecycle. In `plugin.yml`, `${PACKAGE}.${NAME}` identifies the main class. The `processResources` task fills these placeholders at build time from `group` in `build.gradle.kts` and `rootProject.name` in `settings.gradle.kts`.
+## Arquitectura
 
-**JAR packaging**: The standard `jar` task is disabled, and `shadowJar` is the sole output. It shades CommandAPI and relocates it to `<group>.commandapi`. CommandAPI is excluded from `minimize()` because it loads classes through reflection. `assemble` depends on `shadowJar`.
+- `UHCHeads` es la entrada de `JavaPlugin` y registra el listener de consumo.
+- Los comandos se registran exclusivamente con `getLifecycleManager()` y
+  `LifecycleEvents.COMMANDS`. No se usa `plugin.yml` para registrar comandos ni
+  la API de comandos de Bukkit/Spigot.
+- El item usa `HONEY_BOTTLE` como material, `ITEM_MODEL` con
+  `minecraft:item/player_head`, `PROFILE` para la skin, `USE_COOLDOWN` para el
+  cooldown nativo y un PDC para identificarlo de forma segura.
+- El sonido de consumo se cambia en el componente `CONSUMABLE` a
+  `minecraft:entity.generic.eat`, el sonido de comida usado por la manzana
+  dorada.
+- Los efectos se aplican en `PlayerItemConsumeEvent`: Regeneration III durante
+  5 segundos y Absorption I durante 120 segundos por defecto. Los niveles de
+  config usan numeracion humana, por lo que nivel I se convierte en amplifier
+  0 internamente.
 
-**cw-commons dependency**: [cw-commons](https://github.com/CrimsonWarpedcraft/cw-commons) provides `Command`/`BaseCommand` for command registration, `Config`/`BukkitConfigManagerBuilder` for YAML loading and Jakarta validation, and `BukkitDataStoreBuilder`/`Repository`/`PlayerDataManager` for persistent player data. These classes are not defined locally. The project consumes cw-commons from JitPack as `com.github.CrimsonWarpedcraft:cw-commons`. `build.gradle.kts` pins a tagged release, such as `v0.3.0`, instead of the unstable `main-SNAPSHOT`. Update that tag deliberately.
+## Configuracion
 
-Jackson and Hibernate Validator remain direct dependencies because `PluginConfig` uses their `@JsonProperty` and `@NotBlank` annotations. cw-commons exposes these libraries as transitive, unbundled `api` dependencies so each consumer can shade and relocate its own copy without classloader conflicts. The direct declarations are redundant for dependency resolution, but they prevent this project from relying on another project's transitive exposure choices.
+- `src/main/resources/config.yml` contiene permisos, material, modelo, nombre,
+  lore, perfil de skin, sonido, cooldown, descripcion del comando y efectos.
+- `src/main/resources/messagess.yml` contiene todos los mensajes enviados a
+  jugadores. El nombre con doble `s` es intencional y forma parte del contrato
+  solicitado.
+- Todos los textos se parsean con Adventure MiniMessage. No usar `ChatColor`.
+- `/uhcheads reload` vuelve a cargar ambos archivos sin reiniciar el plugin.
 
-**Command declaration**: CommandAPI registers commands programmatically in `onEnable()` (see `ExampleCommand`/`BaseCommand`). Adding a matching entry under `commands:` in `plugin.yml` makes Bukkit register the same command a second time, which CommandAPI flags at startup with a "Plugin command ... is registered by Bukkit" warning. `permissions:` entries are unaffected and still required.
+## Comandos y permisos
 
-**Versioning logic** (in `build.gradle.kts`):
+- `/uhcheads give <jugador>` requiere `uhcheads.give.head`.
+- `/uhcheads reload` requiere `uhcheads.reload`.
+- Las declaraciones de permisos viven en `plugin.yml`; las rutas usadas por el
+  codigo tambien pueden cambiarse en `config.yml`.
 
-- No `-Pver` supplied -> `yyMMdd-HHmm-SNAPSHOT`
-- `-Pver=vX.Y.Z-RC-N` -> `X.Y.Z-RC-N-SNAPSHOT`
-- `-Pver=vX.Y.Z` -> `X.Y.Z` (stable release)
+## Build
 
-**CI workflows** (`.github/workflows/`):
+- Paper API: `26.2.build.112-stable`.
+- Java toolchain: 25.
+- El JAR final es el `shadowJar` sin classifier y aparece en `build/libs/`.
+- Verificacion local: `./gradlew clean build`.
 
-- `pr.yml`: builds and tests on Ubuntu + Windows for PRs and merge queue
-- `main.yml`: builds, tests, and uploads a snapshot artifact on push to `main`
-- `tag.yml` / `release.yml`: handle tagged releases and Discord notifications
+## Registro de trabajo
 
-**Test suites**: `test` contains isolated unit tests and may mock external boundaries.
-`integrationTest` exercises the pinned cw-commons dependency directly, including configuration
-loading and SQLite persistence. Integration tests use JUnit temporary directories for generated
-files. Run this suite separately with `./gradlew integrationTest`.
+1. Se reviso la plantilla, se inicializo CodeGraph con el CLI disponible y se
+   confirmo que el wrapper `gentle-ai` no esta instalado.
+2. Se elimino el scaffolding de ejemplo y se creo la implementacion de UHCHeads.
+3. Se implementaron los componentes de item de Paper, el listener de efectos,
+   los comandos Lifecycle API, MiniMessage y los dos archivos YAML.
+4. Se eliminaron tests de `cw-commons` que pertenecian al ejemplo y no tenian
+   clases fuente correspondientes.
+5. Se corrigio la asignacion `ver` invalida de `settings.gradle.kts`.
+6. Se fijo Checkstyle 10.24.0 y se sustituyo la configuracion heredada invalida
+   por un perfil compatible con el proyecto.
+7. `./gradlew clean build` pasa con Checkstyle y SpotBugs.
 
-## Agent instructions
+## Restricciones para futuros cambios
 
-1. Canonical skills live in `.agents/skills/`. The `.claude/skills/` directory is a generated mirror.
-2. `CLAUDE.md` is a generated copy of this `AGENTS.md`.
-3. Do not edit or create `CLAUDE.md` or files under `.claude/skills/`. Claude hooks configured in `.claude/settings.json` synchronize these mirrors on `SessionStart` and `PostToolUse`.
+- Mantener los comandos en Paper Lifecycle API.
+- Mantener mensajes configurables y procesados con MiniMessage.
+- No editar `CLAUDE.md` ni `.claude/skills/`, que son espejos generados.
+- No editar archivos generados dentro de `build/`.

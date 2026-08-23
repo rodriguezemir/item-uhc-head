@@ -29,6 +29,7 @@
 # Gradle
 /.gradle/
 /build/
+/.codegraph/
 out/
 
 ## Binary
