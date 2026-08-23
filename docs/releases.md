@@ -1,29 +1,21 @@
-# Releases and versioning
+# Releases y versionado
 
 ## PaperMC version mapping
 
-Replace this example with the Paper versions your plugin supports.
-
 | PaperMC | Plugin version |
 |---------|----------------|
-| 26.1.2  | 5.0.0+        |
-| 1.21.11 | 4.0.18        |
-| 1.20.6  | 3.11.0        |
-| 1.19.4  | 3.2.1         |
-| 1.18.2  | 3.0.2         |
-| 1.17.1  | 2.2.0         |
-| 1.16.5  | 2.1.2         |
+| 26.2    | 0.1.0+        |
 
-Start from the latest tagged template release, then set the Paper API and supported server versions
-for your plugin.
+UHCHeads usa Data Components y Lifecycle API de Paper 26.2; no se promete
+compatibilidad con versiones anteriores.
 
-## Versioning strategy
+## Estrategia de versionado
 
-Stable plugin versions are tagged `vX.Y.Z` and have an associated GitHub release.
+Las versiones estables usan tags `vX.Y.Z` y un release asociado.
 
-Testing plugin versions are tagged `vX.Y.Z-RC-N` and have an associated GitHub pre-release.
+Las versiones de prueba usan tags `vX.Y.Z-RC-N` y pre-releases.
 
-Development plugin versions are pushed to the `main` branch and are **not** tagged.
+Las versiones de desarrollo se generan desde `main` y no llevan tag.
 
 | Event             | Plugin version        | CI action                      | Release type      |
 |-------------------|-----------------------|--------------------------------|-------------------|
@@ -32,8 +24,8 @@ Development plugin versions are pushed to the `main` branch and are **not** tagg
 | Tag `vX.Y.Z-RC-N` | X.Y.Z-RC-N-SNAPSHOT   | Build, draft, and notify       | Pre-release draft |
 | Tag `vX.Y.Z`      | X.Y.Z                 | Build, draft, and notify       | Release draft     |
 
-## Creating a release
+## Crear un release
 
-1. Create a semantic version tag on `main`, such as `v0.1.0` or `v0.1.0-RC-1`.
-2. Push the tag and wait for the tag workflow to create a draft release.
-3. Review and publish the generated draft.
+1. Crea un tag semantico en `main`, por ejemplo `v0.1.0`.
+2. Ejecuta `./gradlew clean build -Pver=v0.1.0`.
+3. Publica el JAR generado en `build/libs/`.
