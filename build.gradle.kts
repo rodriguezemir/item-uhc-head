@@ -1,5 +1,4 @@
 import com.github.jengelman.gradle.plugins.shadow.tasks.ShadowJar
-import com.github.spotbugs.snom.SpotBugsTask
 import org.gradle.api.plugins.jvm.JvmTestSuite
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -13,7 +12,7 @@ plugins {
     java
 }
 
-group = "com.crimsonwarpedcraft.exampleplugin"
+group = "dev.zvolcan.uhcheads"
 
 fun getTime(): String {
     val sdf = SimpleDateFormat("yyMMdd-HHmm")
@@ -61,63 +60,12 @@ repositories {
     }
 }
 
-val mockitoAgent = configurations.create("mockitoAgent")
-
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.2.build.112-stable")
-
-    // Code quality and unit testing. Not required for code functionality.
-    compileOnly("com.github.spotbugs:spotbugs-annotations:4.10.3")
-    spotbugsPlugins("com.h3xstream.findsecbugs:findsecbugs-plugin:1.14.0")
-    testCompileOnly("com.github.spotbugs:spotbugs-annotations:4.10.3")
-    testImplementation("io.papermc.paper:paper-api:26.2.build.112-stable")
-    testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
-
-    // Example dependencies. Paper plugins do not require these libraries.
-    implementation("com.github.CrimsonWarpedcraft:cw-commons:v0.3.0")
-    // PluginConfig imports annotations from Jackson and Hibernate Validator directly.
-    implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-yaml:2.22.2")
-    implementation("dev.jorel:commandapi-paper-shade:12.0.0")
-    implementation("org.hibernate.validator:hibernate-validator:9.1.3.Final")
-
-    testImplementation("org.mockito:mockito-core:5.23.0")
-    mockitoAgent("org.mockito:mockito-core:5.23.0") { isTransitive = false }
-}
-
-tasks.test {
-    useJUnitPlatform()
-    jvmArgs("-javaagent:${mockitoAgent.asPath}")
 }
 
 tasks.runServer {
     minecraftVersion("26.1.2")
-}
-
-testing {
-    suites {
-        register<JvmTestSuite>("integrationTest") {
-            useJUnitJupiter("6.1.1")
-
-            dependencies {
-                implementation(sourceSets.main.get().output)
-                implementation("io.papermc.paper:paper-api:26.2.build.112-stable")
-            }
-
-            targets {
-                all {
-                    testTask.configure {
-                        shouldRunAfter(tasks.test)
-                        jvmArgs("--enable-native-access=ALL-UNNAMED")
-                    }
-                }
-            }
-        }
-    }
-}
-
-configurations.named("integrationTestImplementation") {
-    extendsFrom(configurations.implementation.get())
 }
 
 tasks.processResources {
@@ -126,60 +74,9 @@ tasks.processResources {
     }
 }
 
-checkstyle {
-    toolVersion = "13.6.0"
-    maxWarnings = 0
-}
-
-configurations.named("checkstyle") {
-    resolutionStrategy.capabilitiesResolution
-        .withCapability("com.google.collections:google-collections") {
-            select("com.google.guava:guava:23.0")
-        }
-}
-
-tasks.withType<Checkstyle>().configureEach {
-    reports {
-        xml.required.set(false)
-        html.required.set(true)
-    }
-}
-
-tasks.withType<SpotBugsTask>().configureEach {
-    reports.create("html") {
-        required.set(true)
-    }
-    reports.create("xml") {
-        required.set(false)
-    }
-}
-
 val shadowJar = tasks.named<ShadowJar>("shadowJar") {
     archiveClassifier.set("")
-    filesMatching("META-INF/services/**") {
-        duplicatesStrategy = DuplicatesStrategy.INCLUDE
-    }
     mergeServiceFiles()
-    relocate("dev.jorel.commandapi", "${project.group}.commandapi")
-    relocate("com.fasterxml", "${project.group}.fasterxml")
-    relocate("org.yaml.snakeyaml", "${project.group}.snakeyaml")
-    relocate("org.hibernate.validator", "${project.group}.hibernatevalidator")
-    relocate("jakarta.validation", "${project.group}.jakartavalidation")
-    relocate("org.jboss.logging", "${project.group}.jbosslogging")
-    // These libs load classes via reflection or SPI and must not be minimized
-    minimize {
-        exclude(dependency("dev.jorel:commandapi-paper-shade:.*"))
-        exclude(dependency("com.fasterxml.jackson.core:.*:.*"))
-        exclude(dependency("com.fasterxml.jackson.dataformat:.*:.*"))
-        exclude(dependency("com.fasterxml:classmate:.*"))
-        exclude(dependency("org.hibernate.validator:.*:.*"))
-        exclude(dependency("jakarta.validation:.*:.*"))
-        exclude(dependency("org.yaml:snakeyaml:.*"))
-        exclude(dependency("org.jboss.logging:.*:.*"))
-        // cw-commons bundles the SQLite JDBC driver (loaded via SPI) inside its own jar;
-        // it never appears as a separate resolvable dependency, so it must be excluded by name.
-        exclude(dependency("com.github.CrimsonWarpedcraft:cw-commons:.*"))
-    }
 }
 
 tasks.jar {
