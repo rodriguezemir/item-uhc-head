@@ -21,8 +21,8 @@ item:
   profile:
     # Replace texture-value with the base64 texture value from your custom skin.
     name: MHF_Question
-    uuid: "49daf6b4-fcdf-40dc-8118-68b28f826583"
-    texture-value: ""
+    uuid: ""
+    texture-value: "eyJ0ZXh0dXJlcyI6eyJTS0lOIjp7InVybCI6Imh0dHA6Ly90ZXh0dXJlcy5taW5lY3JhZnQubmV0L3RleHR1cmUvOGUzNGM1MGZkY2E4ZTM2YzFlMDUwYjk2M2YyZTZlMWY3MGU0NjVlNTVjNDQzZjY4OTQ3NDQzNDA5Y2M2YTMzOCJ9fX0="
     texture-signature: ""
 
 effects:
